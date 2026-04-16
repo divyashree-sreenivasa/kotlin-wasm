@@ -113,3 +113,24 @@ val wasmtimeBin: Provider<String> = providers.provider {
         .resolve(if (currentOs.name == OsName.WINDOWS) "wasmtime.exe" else "wasmtime")
         .absolutePath
 }
+
+tasks.register<Exec>("runWasmWasmtime") {
+    group = "application"
+    description = "Compile to Wasm and run on Wasmtime (auto-downloaded on first run)."
+    dependsOn("compileProductionExecutableKotlinWasmWasi", wasmtimeUnpack)
+
+    val wasmFile = layout.buildDirectory
+        .dir("compileSync/wasmWasi/main/productionExecutable/kotlin")
+        .map { it.asFileTree.matching { include("*.wasm") }.singleFile }
+
+    standardInput = System.`in`
+
+    doFirst {
+        executable = wasmtimeBin.get()
+        args(
+            "run",
+            "-W", "function-references,gc,exceptions",
+            wasmFile.get().absolutePath
+        )
+    }
+}
