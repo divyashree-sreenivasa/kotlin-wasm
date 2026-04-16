@@ -1,3 +1,6 @@
 fun main() {
-    println("Hello, Wasm!")
+    while (true) {
+        val line = readLineFromStdin() ?: break
+        println("Wasm received: $line")
+    }
 }
